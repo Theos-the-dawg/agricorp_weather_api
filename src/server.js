@@ -3,13 +3,22 @@ const express = require('express');
 const path = require('path');
 const axios = require('axios');
 const app = express();
+const session = require('express-session');
 const port = 3000;
+
+
 
 app.set("view engine", "ejs");
 app.set(express.static(path.join(__dirname, 'public')));
 
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
+app.use(session({
+    
+  resave: false, // don't save session if unmodified
+  saveUninitialized: false, // don't create session until something stored
+  secret: 'mykey'
+  }));
 
 const indexRoutes = require('../src/routes/indexRoutes');
 const usersRoutes = require('../src/routes/usersRoutes');

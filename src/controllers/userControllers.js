@@ -51,8 +51,6 @@ try {
 
 
 //Code was given for creating a user form a models standpoint
-exports.createUser = async (req, res) => {
-    const newUser = new User(req.body);
-    await newUser.save();
-    res.status(201).json(newUser);
-};
+exports.logedIn = async(req,ejs)=>{
+    
+}
