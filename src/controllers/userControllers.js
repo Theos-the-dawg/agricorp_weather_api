@@ -3,6 +3,7 @@ const usersData = require('../data/dummyData.json');
 const fs = require('fs');
 
 
+
 exports.getUsers = async (req, res) => {
 const users = usersData.map(users=>{
   //needs to uer return as it is the only way to properly use the map function can return single object values but in order to see multiple values we have to put it in am json and use return///
@@ -26,10 +27,10 @@ exports.makeuser = async (req,res) => {
   //Find the last ID of my users and add one more for registering my user   
     const last_user_id = usersData.at(-1);
     const id = parseInt(last_user_id.id) + 1;
-     const username = req.body.username;
-     const email = req.body.email;
-     const password = req.body.password;
-    const person = {id,username,email,password};
+    const username = req.body.username;
+    const email = req.body.email;
+    const password = req.body.password;
+    const person = {username,email,password};
 
 try {
 
@@ -51,6 +52,21 @@ try {
 
 
 //Code was given for creating a user form a models standpoint
-exports.logedIn = async(req,ejs)=>{
-    
+exports.login = async(req,res)=>{
+  res.render('login')
+}
+exports.login = async(req,res)=>{
+ var  {username, email, password} = req.body;
+ var user_login = usersData.find(user => user.username===username && user.email===email && user.password===password);
+ 
+ if (!user_login){
+  console.log(`${req.body.username,req.body.email} not found`);
+  res.SendStatus(404).Json(user_login)
+ }
+ else{
+res.SendStatus(200).redirect('home')
+}}
+exports.logedIn = async(req,res)=>{
+   
+
 }

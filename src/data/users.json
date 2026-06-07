@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "username": "teos",
+    "email": "motheo13@outlook.com",
+    "password": "pass",
+    "role": "admin"
+  },
+  {
+    "id": 2,
+    "username": "gerald",
+    "email": "gerald@outlook.com",
+    "password": 123,
+    "role": "dev"
+  },
+  {
+    "id": 3,
+    "username": "master",
+    "email": "master@outlook.com",
+    "password": 123,
+    "role": "dev"
+  },
+  {
+    "id": 4,
+    "username": "motheoda",
+    "email": "motheo12@outlook.com",
+    "password": "motheo22"
+  }
+]

@@ -1,4 +1,3 @@
-const { render } = require('ejs');
 const express =require('express');
 
 //Gets the home page
@@ -14,3 +13,10 @@ res.render('about');
 exports.getServices =(req,res)=>{
     res.render('services');
 };
+
+exports.getDashboard=(req,res)=>{
+
+    res.render("dashboard")
+}
+
+module.exports = router

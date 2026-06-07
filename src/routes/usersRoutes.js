@@ -1,27 +1,35 @@
 const express = require('express');
 const fs = require('fs');
-const { getUsers, createUser, makeuser } = require('../controllers/userControllers');
-
+const validator = require('../server.js')
 const router = express.Router();
-const filepath = require('../data/dummyData.json');
 
-router.get('/get_users', getUsers);
-router.post('/createUser',createUser);
-router.post('/makeuser',makeuser);
-
-router.post('/createuser',(req,res)=>{
-    var data = req.body;
-    // Convert object to string
-const jsonString = JSON.stringify(data, null, 2);
-
-// Write to file
-fs.writeFile(filepath, jsonString, (err) => {
-  if (err) {
-    console.error('Error writing file:', err);
-  } else {
-    console.log('Successfully wrote to data.json');
-  }
-});
+router.get('/login',(req,res)=>{
+  res.render('login');
 })
+
+router.post('/login',(req,res)=>{
+   const username = req.body.username;
+   const email = req.body.email;
+   const password = req.body.password;
+
+   var my_user = users.find(user=>
+   user.username===username && user.email === email && user.password === password)
+
+  if (!my_user){
+   return res.json({"message":`${my_user} not found`})
+  }
+
+  req.session.user_id = id;
+  req.session.username = username;
+
+
+})
+
+router.get("/login", (req,res)=>{
+
+  req.session.destroy()
+
+})
+
 
 module.exports = router;
