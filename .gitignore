@@ -1,7 +1,5 @@
-bank.json
-class.js
-/node_modules
 .vscode
+node_modules
 package.json
-package-locj.json
-src/node_modules
+package-lock.json
+README.md

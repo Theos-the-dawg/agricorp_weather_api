@@ -5,10 +5,9 @@ const axios = require('axios');
 const app = express();
 const session = require('express-session');
 const cors = require('cors')
-const mongoose = require('mongoose');
 const logger = require('morgan');
-const { PORT, URI } = process.env;
-
+//const {DB_HOST,DB_PORT,DB_NAME,DB_USER, PORT, URI } = process.env;
+const mysql = require('mysql2');
 
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
@@ -28,17 +27,59 @@ app.use(session({
     }
 }));
 
-//Database connection
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,          // XAMPP default is an empty string
+  database: process.env.DB_NAME,      // Replace with your database name
+  port:  process.env.DB_PORT,            
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
 
-//mongoose.promise = global.Promise;
-mongoose.set("strictQuery", false);
-mongoose.connect(URI)
-    .then(() => console.log('Connected to database'))
-    .catch((err) => console.log(err));
+// const pool2 = mysql.createPool({
+//   host: 'sql5.freesqldatabase.com',
+//   user: 'sql5831832',
+//   password: 'gvrhrduLFk',          // XAMPP default is an empty string
+//   database: 'sql5831832',      // Replace with your database name
+//   port:  3306,            
+//   waitForConnections: true,
+//   connectionLimit: 10,
+//   queueLimit: 0
+ 
+// })
+
+const db = pool.promise();// this prevents callback hell and allows use to create functions with this promise making it eaiser for 
+//const db2 = pool2.promise()
+
+// Test the database connection on server startup
+async function testConnection1() {
+  try {
+
+    await db.query('SELECT 1');
+    console.log('Successfully connected to XAMPP MySQL database!');
+  } catch (error) {
+  console.error(`Fail connection failed:`, error.message);
+  }
+}
+async function testConnection2() {
+  try {
+
+    await db2.query('SELECT 1');
+    console.log(`Successfully connected to freesqldatabasedb database!`);
+  } catch (error) {
+  console.error(`Fail connection failed:`, error.message);
+  }
+}
+testConnection1();
+
+    
 //URLS -ENDPOINTS / ROUTES
 const indexRoutes = require('./routes/indexRoutes');
 const usersRoutes = require('./routes/usersRoutes');
 const authRoutes = require('./routes/authRoutes');
+
 //ACTUAL ENDPOINTS FOR ROUTES
 app.use('/', indexRoutes);
 app.use('/users', usersRoutes);
@@ -60,6 +101,6 @@ app.get('/fetch-data', async (req, res) => {
 });
 
 //const port = PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`OUR APP IS listening on port ${PORT}`);
+app.listen(process.env.PORT, () => {
+    console.log(`OUR APP IS listening on port ${process.env.PORT}`);
 });

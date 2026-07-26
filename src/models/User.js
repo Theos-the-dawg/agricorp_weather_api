@@ -1,39 +1,22 @@
-const mongoose  = require('mongoose');
+const mysql = require("mysql2");
+const {Sequelize,DataTypes} = require("sequelize");
 
-//{id,username,email,password,date_reg}
-const User = new mongoose.Schema({
+const sequelize = new Sequelize("my_expres_db","root","",
+  {
+    host:'127.0.0.1',
+    port:4306,
+    dialect:'mysql'
+  });
 
-"unique_id":{
-    type:String,
-    required:true,
-    unique:true,
+const User = sequelize.define('User', {
+  First_Name: DataTypes.STRING, 
+  Last_Name: DataTypes.STRING,
+  Email: DataTypes.STRING,
+  password: DataTypes.STRING,
+  date_reg: DataTypes.DATE,
+  
+  tableName: 'Users'
 
-},
+});
 
-"id":{
-    type:Number,
-    required:true,
-},
-"username":{
-    type:String,
-    required:true
-},
-
-"email":{
-    type:String,
-    required:true
-},
-
-"password":{
-    type:String,
-    required:true},
-    
-"date_reg":{
-    type:Object,
-    required:true,
-    default:Date.now}
-
-
-})
-
-module.exports = mongoose.model("User",User);
+module.exports = User;

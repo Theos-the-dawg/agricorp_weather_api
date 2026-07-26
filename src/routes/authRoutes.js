@@ -3,8 +3,7 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const users = require('../data/users.json');
-const uuid = require('uuid');
-const  mongoose = require('mongoose');
+const fs  = require('fs');
 
 
 router.get('/register',(req,res)=>{
@@ -14,7 +13,7 @@ router.get('/register',(req,res)=>{
 router.post('/register', async (req,res)=>{
 
   //Find the last ID of my users and add one more for registering my user  
-     const unique_id = crypto.randomUUID();
+    const unique_id = crypto.randomUUID();
     const last_user_id = users.at(-1).id +1;
     const id = last_user_id;
 
@@ -38,9 +37,21 @@ router.post('/register', async (req,res)=>{
       password:password
     });
     await person.save();
-    
+  }
+  fs.readFile('./data/dummyData.json', 'utf8', (err, data) => {
+  if (err) {
+    console.error('Error reading file:', err);
+    return;
+  }
+  console.log('File content:', data);
+
+   fs.writeFile('./data/dummyData.json', JSON.stringify(person, null, 2), (err) => {
+              if (err) console.error("Error writing file:", err);
+              else console.log("File updated successfully!");
+          });
+});
     res.json({"message":"You have successfully created an instance of you new user"})
-   }
+   
   
 
 });
