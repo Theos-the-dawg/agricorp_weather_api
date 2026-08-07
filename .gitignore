@@ -3,3 +3,5 @@ node_modules
 package.json
 package-lock.json
 README.md
+/src/new.js
+/src/server.js

@@ -1,22 +1,35 @@
-const mysql = require("mysql2");
-const {Sequelize,DataTypes} = require("sequelize");
-
-const sequelize = new Sequelize("my_expres_db","root","",
-  {
-    host:'127.0.0.1',
-    port:4306,
-    dialect:'mysql'
-  });
+const {DataTypes} = require('sequelize'); 
+const sequelize = require('../configs/db');
 
 const User = sequelize.define('User', {
-  First_Name: DataTypes.STRING, 
-  Last_Name: DataTypes.STRING,
-  Email: DataTypes.STRING,
-  password: DataTypes.STRING,
-  date_reg: DataTypes.DATE,
-  
-  tableName: 'Users'
-
+  id: {
+    type: DataTypes.INTEGER,
+    primaryKey: true,
+   // autoIncrement: true
+    autoIncrement: true, // <-- CRITICAL: Tells Sequelize and MySQL to auto-increment
+    allowNull: false
+  },
+  username: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  email: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+    validate: {
+      isEmail: true
+    }
+  },
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false
+  }
+}, {
+  tableName: 'users',
+  timestamps: false,
+  freezeTableName: true
 });
 
 module.exports = User;
+//module.exports.sequelize = sequelize;

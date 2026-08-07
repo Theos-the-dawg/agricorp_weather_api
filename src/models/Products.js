@@ -1,13 +1,13 @@
 const {Sequelize, DataTypes} = require('sequelize')
+//const sequelize = require
 
-
-const sequelize = new Sequelize(sequelize.define("Product",{
+const Product = new Sequelize(sequelize.define("Product",{
 
     Name:DataTypes.STRING,
     price:DataTypes.FLOAT,
-    
+
 }
 ))
 
 
-module.exports = "";
+module.exports = Product;
