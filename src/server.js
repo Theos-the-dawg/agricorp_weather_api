@@ -30,20 +30,9 @@ app.use(cors());
 app.use(logger('dev'))
 app.disable("x-powered-by"); //Reduce fingerprinting
 
-const jsonParser = express.json();
+app.use(express.json());
 const urlencodedParser = express.urlencoded({ extended: true });
-app.use((req, res, next) => {
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-    return jsonParser(req, res, next);
-  }
-  next();
-});
-app.use((req, res, next) => {
-  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
-    return urlencodedParser(req, res, next);
-  }
-  next();
-});
+
 app.use(session({
     secret: 'mykeyforproject', // Used to sign the session ID cookie
     resave: false,                        // Avoids saving session if unmodified
@@ -54,7 +43,7 @@ app.use(session({
         httpOnly: true                    // Prevents client-side JS from accessing the cookie
     }
 }));
-app.use(requestLogger);
+//app.use(requestLogger);
 
 
 
@@ -68,8 +57,6 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0
 });
-
-const db2 = mysql.createConnection
 
 
 const db = pool.promise();// this prevents callback hell and allows use to create functions with this promise making it eaiser for 
@@ -107,6 +94,10 @@ app.use((err, req, res, next) => {
   }
   next(err);
 });
+
+// app.use((req,res,next)=>{
+//   console.log(`${req.method} ${req.url}`)
+// })
 
 app.use((err, req, res, next) => {
   console.error('Unhandled server error:', err);

@@ -23,7 +23,8 @@ const User = sequelize.define('User', {
   },
   password: {
     type: DataTypes.STRING,
-    allowNull: false
+    allowNull: false,
+    //validate:{ len: [8, 100] } --ensure validations at a later point in time
   }
 }, {
   tableName: 'users',
