@@ -5,9 +5,9 @@ const { where } = require('sequelize');
 
 router.get('/data', async (req, res) => {
   try {
-    const users = await User.findAll({
-      attributes: ['id', 'username', 'email']
-    });
+    const ip = req.ip;
+    console.log(ip)
+    const users = await User.findAll();
     
     return res.json(users);
   } catch (error) {

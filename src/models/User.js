@@ -25,6 +25,10 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
     //validate:{ len: [8, 100] } --ensure validations at a later point in time
+  },
+  Date_Reg:{
+    type:DataTypes.DATE,
+    defaultValue:Date.now()
   }
 }, {
   tableName: 'users',

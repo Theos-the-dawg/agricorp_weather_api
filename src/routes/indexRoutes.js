@@ -1,15 +1,29 @@
+require('dotenv').config()
 const express = require('express');
 //import { getHome, getServices, getAbout, getdashboard } from '../controllers/indexControllers';
 const router  =  express.Router();
-const {isAuthenticated} = require('../utils/IsLoggedIn.js');
+const axios = require('axios');
+const { configDotenv } = require('dotenv');
+//const {isAuthenticated} = require('../utils/IsLoggedIn.js');
+
+
+
+router.get('/address_info', async(req,res)=>{
+
+    const url = `http://ip-api.com/json/`
+    const data = await axios.get(url);
+    console.log(data);
+    res.json({'data':data.data});
+})
+
+
 
 //home pageURL
 router.get('/data', async (req, res) => {
     try {
-        // Corrected URL structure using template literals (backticks)
-        // WeatherAPI uses 'key' as the parameter name
-        const url = `https://weatherapi.com${process.env.API_KEY}&q=Johannesburg&aqi=no`;
-        
+       
+
+        const url = `https://api.weatherapi.com/v1/current.json?key=${process.env.API_KEY}&q=Johannesburg&aqi=no`;
         const response = await axios.get(url);
         res.json(response.data);
     } catch (error) {

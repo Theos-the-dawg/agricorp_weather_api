@@ -5,7 +5,7 @@ const axios = require('axios');
 const session = require('express-session');
 const cors = require('cors')
 const logger = require('morgan');
-const {DB_HOST,DB_PORT,DB_NAME,DB_USER, PORT, URI } = process.env;
+const {DB_HOST,DB_PORT,DB_NAME,DB_USER, PORT, URI ,SESSION_KEY } = process.env;
 const mysql = require('mysql2');
 const app = express();
 
@@ -34,7 +34,7 @@ app.use(express.json());
 const urlencodedParser = express.urlencoded({ extended: true });
 
 app.use(session({
-    secret: 'mykeyforproject', // Used to sign the session ID cookie
+    secret: process.env.SESSION_KEY, // Used to sign the session ID cookie
     resave: false,                        // Avoids saving session if unmodified
     saveUninitialized: false,             // Don't create sessions until something is stored
     cookie: { 
@@ -59,6 +59,7 @@ const pool = mysql.createPool({
 });
 
 
+
 const db = pool.promise();// this prevents callback hell and allows use to create functions with this promise making it eaiser for 
 
 
@@ -78,13 +79,14 @@ async function testConnection1() {
 //URLS -ENDPOINTS / ROUTES
 const indexRoutes = require('./routes/indexRoutes');
 //Something is breaking in these routes
-//const usersRoutes = require('./routes/usersRoutes');
+const locationRoutes = require('./routes/locationRoutes');
 const userRoutes = require('./routes/userRoutes');
 //const authRoutes = require('./routes/authRoutes');
 
 //ACTUAL ENDPOINTS FOR ROUTES
 app.use('/', indexRoutes);
 app.use('/user', userRoutes);
+app.use('/location',locationRoutes);
 //app.use('/auth', authRoutes);
 
 app.use((err, req, res, next) => {
