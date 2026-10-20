@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const axios = require('axios');
 const session = require('express-session');
 const cors = require('cors')
@@ -8,7 +9,7 @@ const logger = require('morgan');
 const {DB_HOST,DB_PORT,DB_NAME,DB_USER, PORT, URI ,SESSION_KEY } = process.env;
 const mysql = require('mysql2');
 const app = express();
-
+const  morgan = require('morgan');
 
 const requestLogger = (req, res, next) => {
     const timestamp = new Date().toISOString();
@@ -25,13 +26,23 @@ const requestLogger = (req, res, next) => {
 
 //middlewares
 app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views')); 
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Create a write stream in append mode ('a')
+const accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), {
+  flags: 'a',
+});
+
+// Setup Morgan to write to the file
+app.use(morgan('combined', { stream: accessLogStream }));
+
 app.use(cors());
 app.use(logger('dev'))
 app.disable("x-powered-by"); //Reduce fingerprinting
 
 app.use(express.json());
-const urlencodedParser = express.urlencoded({ extended: true });
+app.use(express.urlencoded({ extended: true }));
 
 app.use(session({
     secret: process.env.SESSION_KEY, // Used to sign the session ID cookie
@@ -43,9 +54,7 @@ app.use(session({
         httpOnly: true                    // Prevents client-side JS from accessing the cookie
     }
 }));
-//app.use(requestLogger);
-
-
+app.use(requestLogger);
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -81,10 +90,12 @@ const indexRoutes = require('./routes/indexRoutes');
 //Something is breaking in these routes
 const locationRoutes = require('./routes/locationRoutes');
 const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');;
 //const authRoutes = require('./routes/authRoutes');
 
 //ACTUAL ENDPOINTS FOR ROUTES
 app.use('/', indexRoutes);
+app.use('/auth',authRoutes);
 app.use('/user', userRoutes);
 app.use('/location',locationRoutes);
 //app.use('/auth', authRoutes);
