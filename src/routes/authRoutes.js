@@ -6,13 +6,13 @@ const bcrypt = require('bcrypt');
 const users = require('../data/data.json');
 const fs  = require('fs');
 //const { where } = require('sequelize');
-
+const validationResult = require('../utils/validations');
 
 router.get('/register',(req,res)=>{
   res.render('register');
 })
 
- router.post('/register', async (req,res)=>{
+ router.post('/register', validationResult,  async (req,res)=>{
 
    //Find the last ID of my users and add one more for registering my user  
  
