@@ -1,4 +1,4 @@
-export  const { body, validationResult } =  require("express-validator");
+module.export =  { body, validationResult } =  require("express-validator");
  [
     body('username')
     .trim()                     // Removes whitespace from both ends

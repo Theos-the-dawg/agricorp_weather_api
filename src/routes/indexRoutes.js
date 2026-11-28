@@ -19,7 +19,7 @@ router.get('/address_info', async(req,res)=>{
 router.get('/data', async (req, res) => {
     try {
        
-        const url = `https://api.weatherapi.com/v1/current.json?key=${process.env.API_KEY}&q=Johannesburg&aqi=no`;
+        const url = `https://api.weatherapi.com/v1/current.json?key=${process.env.API_KEY}&q={}&aqi=no`;
         const response = await axios.get(url);
         res.json(response.data);
         

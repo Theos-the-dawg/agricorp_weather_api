@@ -28,7 +28,8 @@
   },
   "doc": {
     "tableIds": [
-      "03h3ny78l36o2n8pz7xs35xze"
+      "03h3ny78l36o2n8pz7xs35xze",
+      "03h3o1ipuc4saonymnum6nsy8"
     ],
     "relationshipIds": [],
     "indexIds": [],
@@ -40,15 +41,38 @@
         "id": "03h3ny78l36o2n8pz7xs35xze",
         "name": "",
         "comment": "",
-        "columnIds": [],
+        "columnIds": [
+          "03h3o1hs0e8aplwn3wb0nbiag"
+        ],
         "ui": {
           "x": 200,
           "y": 100,
           "color": ""
         }
+      },
+      "03h3o1ipuc4saonymnum6nsy8": {
+        "id": "03h3o1ipuc4saonymnum6nsy8",
+        "name": "",
+        "comment": "",
+        "columnIds": [],
+        "ui": {
+          "x": 250,
+          "y": 150,
+          "color": ""
+        }
       }
     },
-    "tableColumnEntities": {},
+    "tableColumnEntities": {
+      "03h3o1hs0e8aplwn3wb0nbiag": {
+        "id": "03h3o1hs0e8aplwn3wb0nbiag",
+        "tableId": "03h3ny78l36o2n8pz7xs35xze",
+        "name": "",
+        "comment": "",
+        "dataType": "",
+        "default": "",
+        "options": 0
+      }
+    },
     "relationshipEntities": {},
     "indexEntities": {},
     "indexColumnEntities": {},

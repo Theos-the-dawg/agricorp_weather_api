@@ -3,6 +3,11 @@ const router = express.Router();
 const User = require('../models/User');
 const { where } = require('sequelize');
 
+router.get('/cart',(req,res)=>{
+req.session.cart 
+
+})
+
 router.get('/data', async (req, res) => {
   try {
     const ip = req.ip;

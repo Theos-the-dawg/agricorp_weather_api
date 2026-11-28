@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const router =  express.Router();
 const axios = require('axios');
-const {apiKey} = process.env;
+const {apiKey} = process.env.API_KEY;
   
 
 router.get("/data/:text",async(req,res)=>{

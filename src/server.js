@@ -10,19 +10,38 @@ const {DB_HOST,DB_PORT,DB_NAME,DB_USER, PORT, URI ,SESSION_KEY } = process.env;
 const mysql = require('mysql2');
 const app = express();
 const  morgan = require('morgan');
+const MySQLStore = require('express-mysql-session')(session);
 
-const requestLogger = (req, res, next) => {
-    const timestamp = new Date().toISOString();
-    const method = req.method;
-    const route = req.url;
-    const headers = req.headers;
-
-    console.log(`[${timestamp}] ${method} to ${route}`);
-    console.log('Headers:', JSON.stringify(headers, null, 2));
-
-    // Crucial: Call next() to move to the next middleware or route handler
-    next(); 
+// 1. Configure the XAMPP MySQL database details
+const dbOptions = {
+    host: 'localhost',
+    port: 3306,               // Default XAMPP MySQL port
+    user: 'root',             // Default XAMPP username
+    password: '',             // Default XAMPP password is empty
+    database: 'my-express-db'    // The database you created in phpMyAdmin
 };
+
+// 2. Initialize the MySQL session store
+const sessionStore = new MySQLStore(dbOptions);
+
+// 3. Mount the session middleware
+app.use(session({
+    secret: process.env.SESSION_KEY, // Used to sign the session ID cookie
+    resave: false,                        // Avoids saving session if unmodified
+    saveUninitialized: false,             // Don't create sessions until something is stored
+    cookie: { 
+        maxAge: 60000 * 10,               // Cookie expires in 10 minutes
+        secure: false,                    // Set to true if using HTTPS
+        httpOnly: true                    // Prevents client-side JS from accessing the cookie
+    }
+}));
+
+// Optional: Log when the store connects successfully
+sessionStore.onReady().then(() => {
+    console.log('MySQL session store is connected and ready.');
+}).catch(err => {
+    console.error('Session store error:', err);
+});
 
 //middlewares
 app.set('view engine', 'ejs');
@@ -34,27 +53,15 @@ const accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'),
   flags: 'a',
 });
 
-// Setup Morgan to write to the file
-app.use(morgan('combined', { stream: accessLogStream }));
 
+// Setup Morgan to write to the file
+app.use(morgan({'combined':accessLogStream}));
+app.use(logger('dev'));
 app.use(cors());
-app.use(logger('dev'))
 app.disable("x-powered-by"); //Reduce fingerprinting
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
-app.use(session({
-    secret: process.env.SESSION_KEY, // Used to sign the session ID cookie
-    resave: false,                        // Avoids saving session if unmodified
-    saveUninitialized: false,             // Don't create sessions until something is stored
-    cookie: { 
-        maxAge: 60000 * 10,               // Cookie expires in 10 minutes
-        secure: false,                    // Set to true if using HTTPS
-        httpOnly: true                    // Prevents client-side JS from accessing the cookie
-    }
-}));
-app.use(requestLogger);
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
@@ -68,37 +75,27 @@ const pool = mysql.createPool({
 });
 
 
-
 const db = pool.promise();// this prevents callback hell and allows use to create functions with this promise making it eaiser for 
-
 
 // Test the database connection on server startup
 async function testConnection1() {
   try {
-
     await db.query('SELECT * From users');
-
-   // await db.query('SELECT * FROM users');
-    console.log(`Successfully connected to XAMPP MySQL ${process.env.DB_NAME}`);
+    console.log(`Successfully connected to MySQL ${process.env.DB_NAME}`);
   } catch (error) {
   console.error(`Fail connection failed:`, error.message);
   }}
-
     
 //URLS -ENDPOINTS / ROUTES
 const indexRoutes = require('./routes/indexRoutes');
-//Something is breaking in these routes
-const locationRoutes = require('./routes/locationRoutes');
 const userRoutes = require('./routes/userRoutes');
-const authRoutes = require('./routes/authRoutes');;
-//const authRoutes = require('./routes/authRoutes');
-
+const authRoutes = require('./routes/authRoutes');
+const locationRoutes = require('./routes/LocationRoutes');
 //ACTUAL ENDPOINTS FOR ROUTES
 app.use('/', indexRoutes);
 app.use('/auth',authRoutes);
 app.use('/user', userRoutes);
 app.use('/location',locationRoutes);
-//app.use('/auth', authRoutes);
 
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
@@ -108,16 +105,13 @@ app.use((err, req, res, next) => {
   next(err);
 });
 
-// app.use((req,res,next)=>{
-//   console.log(`${req.method} ${req.url}`)
-// })
 
 app.use((err, req, res, next) => {
   console.error('Unhandled server error:', err);
   res.status(500).json({ error: 'Internal server error' });
 });
 
-//const port = PORT || 3000;
+
 app.listen(process.env.PORT, () => {
     console.log(`OUR APP IS listening on port ${process.env.PORT}`);
 });
