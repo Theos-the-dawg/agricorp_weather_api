@@ -56,6 +56,7 @@ The API will:
 * Saved locations
 * Saved recommendations
 * Weather history
+* geographical data and visual mapping for products/crops
 
 ### Non-Functional Requirements
 

@@ -1,15 +1,10 @@
-const session = require('express-session');
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
 const bcrypt = require('bcrypt');
-const users = require('../data/data.json');
-const validationResult = require('../utils/validations.js');
-const { where } = require('sequelize');
 
 router.get('/register',(req,res)=>{
-  res.render('register');
-})
+  res.render('register')})
 
  router.post('/register', async (req,res)=>{
  
@@ -32,8 +27,7 @@ router.get('/register',(req,res)=>{
        password:hashedPassword
      });
 
-     await person.save();
-    
+     await person.save();    
    }
      res.json({"message":"You have successfully created an instance of you new user"})
  });
@@ -42,46 +36,50 @@ router.get('/register',(req,res)=>{
    res.render('login');
  })
 
- router.post('/login',(req,res)=>{
-  const username = req.body.username;
-  const email = req.body.email;
-  const password = req.body.password;
-  const user = User.findOne({where:{"email":email}});
+ router.post('/login',async(req,res)=>{ 
+  let username = req.body.username;
+  let email = req.body.email;
+  let password = req.body.password;
 
-   if (!user){
-  return res.json({"Message":"Username,Email and password cannot be empty"}).statusCode(403);
-   }
 
-   else if(user) {
+  let CleanedEmail = String(email).trim();
+  const user = await User.findOne({where:{email:CleanedEmail}
+   // ,'$or' :{where:{username:username}}  checking for login in from either email or username for now email
+  })
+
+  const useremail = await user.get("email")
+  const userpassword = await user.get("password")
+  const user_name = await user.get("username")
+
+  if(!email && !password){
+    console.log(`please fill in the username/email and password`);
+    res.sendStatus(400).json({message:"User field cannot be epmty please fill in username/email and the password"})
+  }  
    
-   
-  const userName = User.findOne({where:{"username":username}});
-  const userEmail = User.findOne({where:{"email":email}});
-  const userPassword = User.findOne({where:{"password":password}});
-
-  if(email===userEmail && password===userPassword && username===userName){
-  console.log(req.session.id);
-   console.log(req.sessions);
-   console.log(req.session.save);
-   res.redirect('/home')
-  };
-}})
-
-
- router.get("/logout", (req,res)=>{
-  
-  if(req.session==false){
-    res.json({"message":"No session was dectetd thus you cannot access this route"}).sendStatus(403)
+ else if(CleanedEmail === useremail && password===userpassword){
+    console.log(`user can login`);
   }
-  else{
+    req.session.regenerate((err) => {
+    if (err) return res.status(500).send('Session error');
+    console.log(req.session.user = { id: user.id, username: user.username });
+    res.redirect('/dashboard');
+})})
 
-  }
 
-  res.json({"message":"user logout"}).statusCode(200)
-
- })
-
- router.post("/logout",(req,res)=>{
-  req.session.destroy();
- })
+ router.get("/logout", (req,res)=>{ 
+ if (req.session) {
+    req.session.destroy((err) => {
+      if (err) {
+        console.error("Session destruction error:", err);
+        return res.status(500).json({ message: "Could not log out, please try again" });
+      }
+      // 2. Clear the cookie on the client ('connect.sid' is the default name)
+      res.clearCookie("connect.sid");
+      return res.status(200).json({ message: "Logged out successfully" });
+    });
+  } else {
+    // 3. Use .status(400) instead of .sendStatus(400) before .json()
+    return res.status(400).json({ message: "Issues with route: session not found" });
+  }})
+ 
  module.exports = router;

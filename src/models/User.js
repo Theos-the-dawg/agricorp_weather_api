@@ -5,10 +5,9 @@ const User = sequelize.define('User', {
   id: {
     type: DataTypes.INTEGER,
     primaryKey: true,
-   // autoIncrement: true
     autoIncrement: true, // <-- CRITICAL: Tells Sequelize and MySQL to auto-increment
     allowNull: false
-  },
+  }, 
   username: {
     type: DataTypes.STRING,
     allowNull: false
@@ -37,4 +36,4 @@ const User = sequelize.define('User', {
 });
 
 module.exports = User;
-//module.exports.sequelize = sequelize;
+module.exports.sequelize = sequelize;
