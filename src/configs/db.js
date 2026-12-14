@@ -8,7 +8,7 @@ const sequelize = new Sequelize(
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 3306),
   dialect: 'mysql',
-  logging: false,
+  logging: true,
   pool: {
     max: 5,
     min: 0,
