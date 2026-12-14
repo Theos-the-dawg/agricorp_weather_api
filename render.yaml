@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: agricorp_weather_api
+    runtime: node
+    buildCommand: npm install
+    startCommand: node src/server.js # Or server.js / app.js / npm start
